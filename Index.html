@@ -1,0 +1,718 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.3">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">'use client'</p>
+<p class="p2"><br></p>
+<p class="p1">// ============================================================</p>
+<p class="p1">// INFORMATIK-PROJEKT: HERR BOGE</p>
+<p class="p1">// Hauptseite mit Apple-Style Design + 3D Crossy Road Spiel</p>
+<p class="p1">// ============================================================</p>
+<p class="p2"><br></p>
+<p class="p1">// Inline-Komponente: Reveal-on-Scroll Animation</p>
+<p class="p1">function RevealOnScroll({ children, delay = 0 }) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ref = useRef(null)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [visible, setVisible] = useState(false)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const observer = new IntersectionObserver(</p>
+<p class="p1"><span class="Apple-converted-space">      </span>([entry]) =&gt; { if (entry.isIntersecting) setVisible(true) },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ threshold: 0.15 }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (ref.current) observer.observe(ref.current)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return () =&gt; observer.disconnect()</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [])</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ref={ref}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>style={{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>opacity: visible ? 1 : 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transform: visible ? 'translateY(0)' : 'translateY(60px)',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transition: `all 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s`,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{children}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>)</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// Inline-Komponente: Partikel-Hintergrund für Hero</p>
+<p class="p1">function ParticleField() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const canvasRef = useRef(null)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const canvas = canvasRef.current</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!canvas) return</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ctx = canvas.getContext('2d')</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let animId</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const particles = []</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const resize = () =&gt; { canvas.width = window.innerWidth; canvas.height = window.innerHeight }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>resize()</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('resize', resize)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>for (let i = 0; i &lt; 60; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>particles.push({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>x: Math.random() * canvas.width, y: Math.random() * canvas.height,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>r: Math.random() * 2 + 0.5, opacity: Math.random() * 0.4 + 0.1</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function draw() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.clearRect(0, 0, canvas.width, canvas.height)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>particles.forEach(p =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>p.x += p.vx; p.y += p.vy</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (p.x &lt; 0) p.x = canvas.width; if (p.x &gt; canvas.width) p.x = 0</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (p.y &lt; 0) p.y = canvas.height; if (p.y &gt; canvas.height) p.y = 0</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = `rgba(120,120,255,${p.opacity})`; ctx.fill()</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Verbindungslinien zwischen nahen Partikeln</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; particles.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let j = i + 1; j &lt; particles.length; j++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dx = particles[i].x - particles[j].x</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dy = particles[i].y - particles[j].y</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dist = Math.sqrt(dx * dx + dy * dy)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (dist &lt; 150) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.lineTo(particles[j].x, particles[j].y)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.strokeStyle = `rgba(120,120,255,${0.08 * (1 - dist / 150)})`</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.lineWidth = 0.5; ctx.stroke()</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>animId = requestAnimationFrame(draw)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>draw()</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return () =&gt; { cancelAnimationFrame(animId); window.removeEventListener('resize', resize) }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [])</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return &lt;canvas ref={canvasRef} className="absolute inset-0 w-full h-full" /&gt;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">export default function App() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [gameStarted, setGameStarted] = useState(false)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [scrollY, setScrollY] = useState(0)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const gameRef = useRef(null)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Smooth Scrolling aktivieren</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.documentElement.style.scrollBehavior = 'smooth'</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const handleScroll = () =&gt; setScrollY(window.scrollY)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('scroll', handleScroll, { passive: true })</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return () =&gt; window.removeEventListener('scroll', handleScroll)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [])</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Zum Spiel scrollen und starten</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const scrollToGame = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gameRef.current?.scrollIntoView({ behavior: 'smooth' })</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(() =&gt; setGameStarted(true), 800)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-black text-white" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif' }}&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* ========== NAVIGATION ========== */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-black/60 border-b border-white/5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span className="text-sm font-medium tracking-wide text-white/80"&gt;INFORMATIK · HERR BOGE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button onClick={scrollToGame} className="text-sm px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-all text-white/80 hover:text-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Zum Spiel →</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/nav&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* ========== HERO SEKTION ========== */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;section className="relative min-h-screen flex items-center justify-center overflow-hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;ParticleField /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Parallax-Effekt auf Hero-Text */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="relative z-10 text-center px-6" style={{ transform: `translateY(${scrollY * 0.3}px)`, opacity: Math.max(0, 1 - scrollY / 600) }}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-sm uppercase tracking-[0.3em] text-blue-400/80 mb-6"&gt;Schuljahr 2025 · Informatik-Kurs&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.15}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight leading-[0.95]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="bg-gradient-to-b from-white via-white to-white/40 bg-clip-text text-transparent"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Informatik-Projekt</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;br /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Herr Boge</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.3}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="mt-8 text-lg sm:text-xl text-white/50 max-w-xl mx-auto leading-relaxed"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Ein interaktives 3D-Spiel, entwickelt mit Three.js und modernem Webdesign.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.45}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button onClick={scrollToGame} className="mt-10 group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-105"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="font-semibold text-lg"&gt;Spiel starten&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"&gt;&lt;path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" /&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Gradient-Fade nach unten */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-black to-transparent" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* ========== BESCHREIBUNGS-SEKTION ========== */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;section className="relative py-32 px-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="max-w-4xl mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-sm uppercase tracking-[0.25em] text-purple-400/70 mb-4"&gt;Über das Projekt&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.1}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 className="text-3xl sm:text-5xl font-bold leading-tight bg-gradient-to-b from-white to-white/60 bg-clip-text text-transparent"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Crossy Road — neu gedacht.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.2}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="mt-8 text-lg text-white/45 leading-relaxed max-w-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Dieses Projekt demonstriert die Verbindung von modernem Webdesign mit interaktiver 3D-Grafik.</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Gebaut mit Three.js, WebGL und prozeduraler Weltgenerierung — direkt im Browser spielbar.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{/* Feature-Karten */}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="grid sm:grid-cols-3 gap-6 mt-16"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{[</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{ icon: '🎮', title: 'Three.js WebGL', desc: 'Echtzeit 3D-Rendering mit Schatten, Licht und flüssiger Kameraführung.' },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{ icon: '🌍', title: 'Prozedurale Welt', desc: 'Straßen, Bäume und Fahrzeuge werden dynamisch generiert — endloses Gameplay.' },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{ icon: '⚡', title: '60 FPS', desc: 'Optimiert für flüssige Performance direkt im Browser, ohne Installation.' },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>].map((f, i) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;RevealOnScroll key={i} delay={0.1 * i}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] hover:border-white/[0.1] transition-all duration-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-3xl"&gt;{f.icon}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;h3 className="mt-4 text-lg font-semibold text-white/90"&gt;{f.title}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="mt-2 text-sm text-white/40 leading-relaxed"&gt;{f.desc}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* ========== ÜBERGANG ZUM SPIEL ========== */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="h-32 bg-gradient-to-b from-black via-[#050510] to-[#0a0a1a]" /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* ========== SPIEL-SEKTION ========== */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;section ref={gameRef} className="relative min-h-screen bg-[#0a0a1a] py-16 px-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="max-w-5xl mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-center mb-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="text-sm uppercase tracking-[0.25em] text-green-400/70 mb-3"&gt;Interaktiv&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h2 className="text-3xl sm:text-5xl font-bold bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Crossy Road 3D</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="mt-4 text-white/40"&gt;Pfeiltasten oder WASD zum Bewegen · Überquere die Straßen!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{/* Spiel-Container */}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.15}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50" style={{ aspectRatio: '16/9' }}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{!gameStarted ? (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#0d1117] to-[#161b22] cursor-pointer group" onClick={() =&gt; setGameStarted(true)}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="w-24 h-24 rounded-full bg-gradient-to-r from-green-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-green-500/30 group-hover:scale-110 transition-transform duration-300"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg className="w-10 h-10 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"&gt;&lt;path d="M8 5v14l11-7z"/&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="mt-6 text-white/60 text-lg font-medium"&gt;Klicke zum Starten&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;CrossyRoadGame /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{/* Steuerung-Info */}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;RevealOnScroll delay={0.3}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="mt-8 flex flex-wrap justify-center gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{['↑ / W — Vorwärts', '↓ / S — Zurück', '← / A — Links', '→ / D — Rechts'].map((k, i) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span key={i} className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white/50 font-mono"&gt;{k}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/RevealOnScroll&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{/* ========== FOOTER ========== */}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;footer className="py-12 text-center border-t border-white/5 bg-black"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-sm text-white/30"&gt;Informatik-Projekt · Erstellt für Herrn Boge · {new Date().getFullYear()}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/footer&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>)</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// ============================================================</p>
+<p class="p1">// CROSSY ROAD 3D SPIEL-KOMPONENTE</p>
+<p class="p1">// Nutzt Three.js via CDN (als Script-Tag geladen)</p>
+<p class="p1">// ============================================================</p>
+<p class="p1">function CrossyRoadGame() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const mountRef = useRef(null)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const gameStateRef = useRef(null)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Three.js via CDN laden</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const script = document.createElement('script')</p>
+<p class="p1"><span class="Apple-converted-space">    </span>script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'</p>
+<p class="p1"><span class="Apple-converted-space">    </span>script.onload = () =&gt; initGame()</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.head.appendChild(script)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initGame() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const THREE = window.THREE</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!THREE || !mountRef.current) return</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = mountRef.current</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const W = container.clientWidth, H = container.clientHeight</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- SZENE, KAMERA, RENDERER ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const scene = new THREE.Scene()</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.background = new THREE.Color(0x87CEEB) // Himmelblau</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.fog = new THREE.Fog(0x87CEEB, 40, 80)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 200)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>camera.position.set(0, 12, 12)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>camera.lookAt(0, 0, 0)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.setSize(W, H)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.shadowMap.enabled = true</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.shadowMap.type = THREE.PCFSoftShadowMap</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.toneMapping = THREE.ACESFilmicToneMapping</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.toneMappingExposure = 1.2</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.appendChild(renderer.domElement)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- BELEUCHTUNG (Realistische Schatten) ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ambientLight = new THREE.AmbientLight(0x8899bb, 0.6)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.add(ambientLight)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const hemiLight = new THREE.HemisphereLight(0x88bbff, 0x446633, 0.5)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.add(hemiLight)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.4)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.position.set(15, 25, 10)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.mapSize.width = 2048</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.mapSize.height = 2048</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.camera.near = 0.5</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.camera.far = 80</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.camera.left = -30</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.camera.right = 30</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.camera.top = 30</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.camera.bottom = -30</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sunLight.shadow.bias = -0.001</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.add(sunLight)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- MATERIALIEN ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const grassMat = new THREE.MeshStandardMaterial({ color: 0x4a8c3f, roughness: 0.9 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const roadMat = new THREE.MeshStandardMaterial({ color: 0x333340, roughness: 0.8 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x999999, roughness: 0.7 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const waterMat = new THREE.MeshStandardMaterial({ color: 0x3388cc, roughness: 0.3, metalness: 0.1 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.9 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const treeLeafMat = new THREE.MeshStandardMaterial({ color: 0x2d7a2d, roughness: 0.8 })</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- SPIELER (Stilisierter Charakter) ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const playerGroup = new THREE.Group()</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Körper</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bodyGeo = new THREE.BoxGeometry(0.6, 0.7, 0.6)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bodyMat = new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.5 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const body = new THREE.Mesh(bodyGeo, bodyMat)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>body.position.y = 0.55</p>
+<p class="p1"><span class="Apple-converted-space">      </span>body.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerGroup.add(body)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Kopf</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const headGeo = new THREE.BoxGeometry(0.55, 0.55, 0.55)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const headMat = new THREE.MeshStandardMaterial({ color: 0xffcc88, roughness: 0.6 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const head = new THREE.Mesh(headGeo, headMat)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>head.position.y = 1.2</p>
+<p class="p1"><span class="Apple-converted-space">      </span>head.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerGroup.add(head)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Augen</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const eyeGeo = new THREE.BoxGeometry(0.1, 0.1, 0.05)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const eyeMat = new THREE.MeshStandardMaterial({ color: 0x222222 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const eyeL = new THREE.Mesh(eyeGeo, eyeMat)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>eyeL.position.set(-0.13, 1.25, 0.28)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerGroup.add(eyeL)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const eyeR = new THREE.Mesh(eyeGeo, eyeMat)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>eyeR.position.set(0.13, 1.25, 0.28)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerGroup.add(eyeR)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Beine</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const legGeo = new THREE.BoxGeometry(0.2, 0.3, 0.2)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const legMat = new THREE.MeshStandardMaterial({ color: 0x3355aa, roughness: 0.6 })</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const legL = new THREE.Mesh(legGeo, legMat)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>legL.position.set(-0.15, 0.15, 0)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>legL.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerGroup.add(legL)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const legR = new THREE.Mesh(legGeo, legMat)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>legR.position.set(0.15, 0.15, 0)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>legR.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerGroup.add(legR)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.add(playerGroup)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- SPIELZUSTAND ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const state = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>playerPos: { x: 0, z: 0 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>targetPos: { x: 0, z: 0 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isMoving: false,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>score: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>maxZ: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>alive: true,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rows: [],</p>
+<p class="p1"><span class="Apple-converted-space">        </span>vehicles: [],</p>
+<p class="p1"><span class="Apple-converted-space">        </span>trees: [],</p>
+<p class="p1"><span class="Apple-converted-space">        </span>logs: [],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gameStateRef.current = state</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- REIHEN-GENERIERUNG (Prozedural) ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>function createRow(z) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const types = ['grass', 'grass', 'road', 'road', 'road', 'grass', 'water']</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const type = z === 0 ? 'grass' : types[Math.floor(Math.random() * types.length)]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const row = { z, type, objects: [] }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Boden-Streifen</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const mat = type === 'road' ? roadMat : type === 'water' ? waterMat : grassMat</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ground = new THREE.Mesh(new THREE.BoxGeometry(30, 0.2, 1), mat)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ground.position.set(0, -0.1, -z)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ground.receiveShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>scene.add(ground)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.objects.push(ground)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (type === 'road') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Straßenmarkierungen</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const lineGeo = new THREE.BoxGeometry(0.4, 0.01, 0.05)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const lineMat = new THREE.MeshStandardMaterial({ color: 0xffff88 })</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for (let x = -14; x &lt;= 14; x += 2) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const line = new THREE.Mesh(lineGeo, lineMat)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line.position.set(x, 0.01, -z)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>scene.add(line)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>row.objects.push(line)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Fahrzeuge spawnen</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const speed = (Math.random() * 0.04 + 0.02) * (Math.random() &gt; 0.5 ? 1 : -1)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const numCars = Math.floor(Math.random() * 3) + 2</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for (let i = 0; i &lt; numCars; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const car = createCar()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>car.position.set(-15 + Math.random() * 30, 0, -z)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (speed &lt; 0) car.rotation.y = Math.PI</p>
+<p class="p1"><span class="Apple-converted-space">            </span>scene.add(car)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.vehicles.push({ mesh: car, speed, z: -z })</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (type === 'grass') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Bäume auf Gras-Reihen</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const numTrees = Math.floor(Math.random() * 4)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for (let i = 0; i &lt; numTrees; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const tx = Math.floor(Math.random() * 20) - 10</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const tree = createTree()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>tree.position.set(tx, 0, -z)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>scene.add(tree)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.trees.push({ mesh: tree, x: tx, z })</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (type === 'water') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Baumstämme auf Wasser</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const speed = (Math.random() * 0.03 + 0.01) * (Math.random() &gt; 0.5 ? 1 : -1)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const numLogs = Math.floor(Math.random() * 3) + 2</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for (let i = 0; i &lt; numLogs; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const log = createLog()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>log.position.set(-15 + Math.random() * 30, 0.05, -z)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>scene.add(log)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.logs.push({ mesh: log, speed, z: -z })</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return row</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- 3D OBJEKTE ERSTELLEN ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>function createCar() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const group = new THREE.Group()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const colors = [0xe74c3c, 0x3498db, 0xf1c40f, 0x2ecc71, 0x9b59b6, 0xe67e22]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const color = colors[Math.floor(Math.random() * colors.length)]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isTruck = Math.random() &gt; 0.6</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const len = isTruck ? 2.2 : 1.4</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Karosserie</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const carBody = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.BoxGeometry(len, 0.5, 0.7),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.4 })</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>carBody.position.y = 0.35</p>
+<p class="p1"><span class="Apple-converted-space">        </span>carBody.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(carBody)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Dach / Kabine</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const roof = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.BoxGeometry(len * 0.5, 0.35, 0.6),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.3 })</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>roof.position.set(isTruck ? -len * 0.2 : 0, 0.75, 0)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>roof.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(roof)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Räder</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const wheelGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.1, 8)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 })</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const positions = [[-len * 0.35, 0.12, 0.35], [-len * 0.35, 0.12, -0.35], [len * 0.35, 0.12, 0.35], [len * 0.35, 0.12, -0.35]]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>positions.forEach(([x, y, z]) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const wheel = new THREE.Mesh(wheelGeo, wheelMat)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>wheel.position.set(x, y, z)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>wheel.rotation.x = Math.PI / 2</p>
+<p class="p1"><span class="Apple-converted-space">          </span>group.add(wheel)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>})</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Scheinwerfer</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const lightGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffcc, emissive: 0xffffcc, emissiveIntensity: 0.5 })</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const hl1 = new THREE.Mesh(lightGeo, lightMat)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>hl1.position.set(len * 0.5, 0.35, 0.25)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(hl1)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const hl2 = new THREE.Mesh(lightGeo, lightMat)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>hl2.position.set(len * 0.5, 0.35, -0.25)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(hl2)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return group</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function createTree() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const group = new THREE.Group()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Stamm</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.8, 6), treeTrunkMat)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>trunk.position.y = 0.4</p>
+<p class="p1"><span class="Apple-converted-space">        </span>trunk.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(trunk)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Krone (mehrere Schichten für Volumen)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const crownSizes = [{ r: 0.6, y: 1.1 }, { r: 0.45, y: 1.6 }, { r: 0.3, y: 2.0 }]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>crownSizes.forEach(({ r, y }) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const crown = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), treeLeafMat)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>crown.position.y = y</p>
+<p class="p1"><span class="Apple-converted-space">          </span>crown.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">          </span>group.add(crown)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>})</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return group</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function createLog() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const group = new THREE.Group()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const log = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.CylinderGeometry(0.2, 0.2, 2, 8),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.MeshStandardMaterial({ color: 0x8B6914, roughness: 0.9 })</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>log.rotation.z = Math.PI / 2</p>
+<p class="p1"><span class="Apple-converted-space">        </span>log.position.y = 0.15</p>
+<p class="p1"><span class="Apple-converted-space">        </span>log.castShadow = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(log)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return group</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Initiale Reihen generieren (von -5 bis +40)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let z = -5; z &lt;= 40; z++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>state.rows.push(createRow(z))</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- STEUERUNG ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const keys = {}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onKeyDown = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (keys[e.key]) return</p>
+<p class="p1"><span class="Apple-converted-space">        </span>keys[e.key] = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!state.alive) return</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let dx = 0, dz = 0</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') dz = 1</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') dz = -1</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') dx = -1</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') dx = 1</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if ((dx !== 0 || dz !== 0) &amp;&amp; !state.isMoving) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.targetPos.x = state.playerPos.x + dx</p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.targetPos.z = state.playerPos.z + dz</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Baumkollision prüfen</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const blocked = state.trees.some(t =&gt; t.x === state.targetPos.x &amp;&amp; t.z === state.targetPos.z)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!blocked) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.isMoving = true</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (state.targetPos.z &gt; state.maxZ) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>state.maxZ = state.targetPos.z</p>
+<p class="p1"><span class="Apple-converted-space">              </span>state.score = state.maxZ</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.targetPos.x = state.playerPos.x</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.targetPos.z = state.playerPos.z</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onKeyUp = (e) =&gt; { keys[e.key] = false }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('keydown', onKeyDown)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('keyup', onKeyUp)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- SCORE OVERLAY ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const scoreDiv = document.createElement('div')</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scoreDiv.style.cssText = 'position:absolute;top:16px;left:16px;color:white;font-size:28px;font-weight:bold;font-family:monospace;text-shadow:0 2px 8px rgba(0,0,0,0.5);z-index:10;pointer-events:none;'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scoreDiv.textContent = 'Score: 0'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.style.position = 'relative'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.appendChild(scoreDiv)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- GAME OVER OVERLAY ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const gameOverDiv = document.createElement('div')</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gameOverDiv.style.cssText = 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);z-index:20;'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gameOverDiv.innerHTML = '&lt;p style="color:white;font-size:36px;font-weight:bold;margin-bottom:8px;"&gt;Game Over&lt;/p&gt;&lt;p id="finalScore" style="color:#aaa;font-size:20px;margin-bottom:20px;"&gt;&lt;/p&gt;&lt;button id="restartBtn" style="padding:12px 32px;font-size:18px;border:none;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;cursor:pointer;font-weight:bold;"&gt;Nochmal spielen&lt;/button&gt;'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.appendChild(gameOverDiv)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// --- ANIMATION LOOP ---</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let animId</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const clock = new THREE.Clock()</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function animate() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>animId = requestAnimationFrame(animate)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const delta = clock.getDelta()</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Spieler-Bewegung (Smooth Hop)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (state.isMoving) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const speed = 10</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dx = state.targetPos.x - state.playerPos.x</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dz = state.targetPos.z - state.playerPos.z</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dist = Math.sqrt(dx * dx + dz * dz)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (dist &lt; 0.05) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.playerPos.x = state.targetPos.x</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.playerPos.z = state.targetPos.z</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.isMoving = false</p>
+<p class="p1"><span class="Apple-converted-space">            </span>playerGroup.position.y = 0</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.playerPos.x += dx * speed * delta</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.playerPos.z += dz * speed * delta</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Hüpf-Animation</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const progress = 1 - dist</p>
+<p class="p1"><span class="Apple-converted-space">            </span>playerGroup.position.y = Math.sin(progress * Math.PI) * 0.4</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>playerGroup.position.x = state.playerPos.x</p>
+<p class="p1"><span class="Apple-converted-space">        </span>playerGroup.position.z = -state.playerPos.z</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Kamera folgt Spieler (Smooth)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const camTargetX = state.playerPos.x * 0.5</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const camTargetZ = -state.playerPos.z + 12</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.position.x += (camTargetX - camera.position.x) * 3 * delta</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.position.z += (camTargetZ - camera.position.z) * 3 * delta</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.lookAt(state.playerPos.x * 0.3, 0, -state.playerPos.z)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Sonnenlicht folgt Spieler</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sunLight.position.x = state.playerPos.x + 15</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sunLight.position.z = -state.playerPos.z + 10</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sunLight.target.position.set(state.playerPos.x, 0, -state.playerPos.z)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sunLight.target.updateMatrixWorld()</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Fahrzeuge bewegen</p>
+<p class="p1"><span class="Apple-converted-space">        </span>state.vehicles.forEach(v =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>v.mesh.position.x += v.speed</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (v.mesh.position.x &gt; 16) v.mesh.position.x = -16</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (v.mesh.position.x &lt; -16) v.mesh.position.x = 16</p>
+<p class="p1"><span class="Apple-converted-space">        </span>})</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Baumstämme bewegen</p>
+<p class="p1"><span class="Apple-converted-space">        </span>state.logs.forEach(l =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>l.mesh.position.x += l.speed</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (l.mesh.position.x &gt; 16) l.mesh.position.x = -16</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (l.mesh.position.x &lt; -16) l.mesh.position.x = 16</p>
+<p class="p1"><span class="Apple-converted-space">        </span>})</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Kollisionserkennung mit Fahrzeugen</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (state.alive &amp;&amp; !state.isMoving) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.vehicles.forEach(v =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (Math.abs(v.z - (-state.playerPos.z)) &lt; 0.5) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>if (Math.abs(v.mesh.position.x - state.playerPos.x) &lt; 0.9) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state.alive = false</p>
+<p class="p1"><span class="Apple-converted-space">                </span>gameOverDiv.style.display = 'flex'</p>
+<p class="p1"><span class="Apple-converted-space">                </span>gameOverDiv.querySelector('#finalScore').textContent = `Score: ${state.score}`</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>})</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Wasser-Tod (wenn auf Wasser und nicht auf Log)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const currentRow = state.rows.find(r =&gt; r.z === state.playerPos.z)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (currentRow &amp;&amp; currentRow.type === 'water') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const onLog = state.logs.some(l =&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Math.abs(l.z - (-state.playerPos.z)) &lt; 0.5 &amp;&amp;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Math.abs(l.mesh.position.x - state.playerPos.x) &lt; 1.1</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!onLog) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>state.alive = false</p>
+<p class="p1"><span class="Apple-converted-space">              </span>gameOverDiv.style.display = 'flex'</p>
+<p class="p1"><span class="Apple-converted-space">              </span>gameOverDiv.querySelector('#finalScore').textContent = `Score: ${state.score}`</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Neue Reihen generieren wenn Spieler vorwärts geht</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const maxRowZ = Math.max(...state.rows.map(r =&gt; r.z))</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (state.playerPos.z + 20 &gt; maxRowZ) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for (let z = maxRowZ + 1; z &lt;= maxRowZ + 10; z++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.rows.push(createRow(z))</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Score updaten</p>
+<p class="p1"><span class="Apple-converted-space">        </span>scoreDiv.textContent = `Score: ${state.score}`</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderer.render(scene, camera)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>animate()</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Restart-Button</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const restartHandler = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>state.playerPos.x = 0; state.playerPos.z = 0</p>
+<p class="p1"><span class="Apple-converted-space">        </span>state.targetPos.x = 0; state.targetPos.z = 0</p>
+<p class="p1"><span class="Apple-converted-space">        </span>state.isMoving = false; state.score = 0; state.maxZ = 0; state.alive = true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gameOverDiv.style.display = 'none'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const btn = container.querySelector('#restartBtn')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (btn) btn.addEventListener('click', restartHandler)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, 100)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Resize Handler</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onResize = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!container) return</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const w = container.clientWidth, h = container.clientHeight</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.aspect = w / h</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.updateProjectionMatrix()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderer.setSize(w, h)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('resize', onResize)</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Cleanup</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>cancelAnimationFrame(animId)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('keydown', onKeyDown)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('keyup', onKeyUp)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('resize', onResize)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderer.dispose()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (container.contains(scoreDiv)) container.removeChild(scoreDiv)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (container.contains(gameOverDiv)) container.removeChild(gameOverDiv)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>return () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (document.head.contains(script)) document.head.removeChild(script)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [])</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return &lt;div ref={mountRef} className="w-full h-full" style={{ minHeight: '500px' }} /&gt;</p>
+<p class="p1">}</p>
+</body>
+</html>
